@@ -9,7 +9,7 @@ static char *regnames[] = {"", "", "ACC", "NIL", "UP", "DOWN", "LEFT", "RIGHT", 
 
 Program *gp;
 ParseError *ge;
-char labs[15][20];
+char lname[15][20];
 int labpos[15];
 int nl;
 char jt[15][20];
@@ -124,13 +124,13 @@ int parse_program(const char *text, Program *prog, ParseError *err)
 				return -1;
 			}
 			for (i = 0; i < nl; i++) {
-				if (!strcmp(labs[i], t)) {
+				if (!strcmp(lname[i], t)) {
 					err->line = line;
 					sprintf(err->msg, "label '%s' defined twice", t);
 					return -1;
 				}
 			}
-			strcpy(labs[nl], t);
+			strcpy(lname[nl], t);
 			labpos[nl] = prog->count;
 			nl++;
 			s++;
@@ -192,7 +192,7 @@ int parse_program(const char *text, Program *prog, ParseError *err)
 			continue;
 		found = -1;
 		for (j = 0; j < nl; j++)
-			if (!strcmp(labs[j], jt[i]))
+			if (!strcmp(lname[j], jt[i]))
 				found = labpos[j];
 		if (found == -1) {
 			err->line = prog->code[i].line;
