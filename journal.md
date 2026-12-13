@@ -1,4 +1,30 @@
-**12/12/2026 - ₍ᐢ. ̫.ᐢ₎**
+**13/12/2026 - ૮( •᷄ ࡇ •᷅ )**
+
+- ports work `UP`, `DOWN`, `LEFT`, `RIGHT`, `ANY`, `LAST` and `NIL`
+- read block until neighbour writes to it
+- write block until neighbour reads it
+- `ANY` takes whichever last neighbour is ready
+- `LAST` is port `ANY` used most recently. if not one yet, acts like `NIL`
+
+- also removed `node_step()`. `vm_tick(list, count)` runs whole bunch of nodes one cycle
+- `--run` in main replaced by `--net cycles file` which wires file in row
+- node i's `RIGHT` is node i+1, node i+1's LEFT is node i. 
+- single file will work too
+
+- **using three phases** because if node 0 ran then node 1, 
+node 1 would see node 0's write from same tick but not vice versa. 
+- result would depend on array order. so tick is ([8289 who??](https://datasheet4u.com/download/493146/D8289.html))
+        - **plan: ** node looks at its instr and decide
+                        - read port X
+                        - write V to port Y
+                        - just run
+        - **match: ** pair up reader with writer facing each other
+        - **commit: all finish. matched reader get value, matched writer move on. blocked node just sit.**
+        - nothing in plan can see what commit does so order wont matter
+
+
+
+**12/12/2026 - ₍ᐢ. _ .ᐢ₎**
 
 haha this looks good now.
 - `Node` is a tiny computer (`Program`, `acc`, `bak`, `pc`)
@@ -33,7 +59,7 @@ gcc build/main.o build/parser.o build/vm.o -o tinynode
 
 ---
 
-**11/12/2026 - ˶ˆ꒳ˆ˵**
+**11/12/2026 - ˶(ˆ ꒳ ˆ)˵**
 
 i read this last week.
 https://www.kernel.org/doc/Documentation/process/coding-style.rst

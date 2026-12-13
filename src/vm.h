@@ -3,12 +3,27 @@
 
 #include "parser.h"
 
-typedef struct
+enum { D_UP, D_DOWN, D_LEFT, D_RIGHT, D_ANY };
+enum { S_IDLE, S_RUN, S_RWAIT, S_WWAIT }; 
+
+typedef struct Node Node; 
+
+struct Node
 {
 	Program prog; 
 	int acc, bak; 
 	int pc;
-} Node;
+	int last; 
+	Node *nb[4];
+	Instr *cur; 
+	int state; 
+	int port; 
+	int val; 
+	int have, held; 
+	int got, gotval; 
+	int sent; 
+	const char *why; 
+};
 
 static inline int clamp(int v)
 {
@@ -25,6 +40,6 @@ static inline int is_port(ArgKind k)
 }
 
 void node_init(Node *n); 
-int node_step(Node *n);
+void vm_tick(Node **list, int count);
 
 #endif
