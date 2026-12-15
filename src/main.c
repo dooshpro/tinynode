@@ -3,9 +3,9 @@
 #include "parser.h"
 #include <stdlib.h>
 #include "vm.h"
+#include "machine.h"
 
 #define VERSION "1.0"
-#define MAXN 8
 
 char *slurp(char *path)
 {
@@ -43,45 +43,98 @@ void show(Node *n, int idx, int t)
 	printf(" | acc=%d bak=%d pc=%d %s\n", n->acc, n->bak, n->pc, n->why);
 }
 
-int netrun(int cycles, char **files, int nfiles)
+char flag(Node *n)
 {
-	Node nodes[MAXN];
-	Node *list[MAXN];
+	if (n->state == S_IDLE)
+		return '.';
+	if (n->state == S_RWAIT && !n->got)
+		return 'r';
+	if (n->state == S_WWAIT && !n->sent)
+		return 'w';
+	return '-';
+}
+
+void dump(Machine *m)
+{
+	int x, y; 
+	Node *n; 
+
+	printf("cycle %d\n", m->cycles);
+	for (y = 0; y < m->h; y++) {
+		for (x = 0; x < m->w; x++) {
+			n = mach_at(m, x, y);
+			printf("%4d %4d %c | ", n->acc, n->bak, flag(n));
+		}
+		printf("\n");
+	}
+	printf("\n");
+}
+
+int loadfiles(Machine *m, char **files, int nfiles)
+{
 	ParseError err;
 	char *text;
+	int i;
+
+	for (i = 0; i < nfiles; i++) {
+		if (!strcmp(files[i], "-"))
+			continue; 
+		text = slurp(files[i]); 
+		if (!text) {
+			perror(files[i]); 
+			return -1;
+		}
+		if (mach_load(m, i, text, &err) < 0) {
+			printf("%s: line %d: %s\n", files[i], err.line, err.msg);
+			return -1;
+		}
+		free(text); 
+	}
+	return 0;
+}
+
+int netrun(int cycles, char **files, int nfiles)
+{
+	Machine m;
 	int i, t;
 
-	if (nfiles > MAXN) {
-		printf("max %d nodes\n", MAXN);
+	if (mach_init(&m, nfiles, 1) < 0) {
+		printf("max %d nodes in a row\n", MAX_W);
 		return 1;
 	}
-	for (i = 0; i < nfiles; i++) {
-		text = slurp(files[i]);
-		if (!text) {
-			perror(files[i]);
-			return 1;
-		}
-		if (parse_program(text, &nodes[i].prog, &err) < 0) {
-			printf("%s: line %d: %s\n", files[i], err.line, err.msg);
-			return 1;
-		}
-		free(text);
-		node_init(&nodes[i]);
-		list[i] = &nodes[i];
-	}
+	if (loadfiles(&m, files, nfiles) < 0)
+		return 1;
 
-	for (i = 0; i < nfiles; i++) {
-		if (i > 0)
-			nodes[i].nb[D_LEFT] = &nodes[i - 1];
-		if (i < nfiles - 1)
-			nodes[i].nb[D_RIGHT] = &nodes[i + 1];
-	}
 	for(t = 1; t <= cycles; t++) {
-		vm_tick(list, nfiles);
+		mach_tick(&m);
 		for (i = 0; i < nfiles; i++)
-			show(&nodes[i], i, t);
+			show(&m.nodes[i], i, t);
 		if (nfiles > 1)
 			printf("\n");
+	}
+	return 0;
+}
+
+int gridrun(char *dims, int cycles, char **files, int nfiles)
+{
+	Machine m; 
+	int w, h, t;
+
+	if (sscanf(dims, "%dx%d", &w, &h) != 2 || mach_init(&m, w, h) < 0) {
+		printf("bad size, max %dx%d\n", MAX_W, MAX_H);
+		return 1; 
+	}
+	if (nfiles > m.n) {
+		printf("%d files but only %d nodes\n", nfiles, m.n);
+		return 1; 
+	}
+	if (loadfiles(&m, files, nfiles) < 0)
+		return 1; 
+	
+	printf("cells: acc back flag (. idle, - ran, r wait read, w wait write)\n\n");
+	for (t = 0; t < cycles; t++) {
+		mach_tick(&m);
+		dump(&m);
 	}
 	return 0;
 }
@@ -123,6 +176,9 @@ int main(int argc, char **argv)
 	if (argc >= 4 && !strcmp(argv[1], "--net"))
 		return netrun(atoi(argv[2]), argv + 3, argc - 3);
 
+	if (argc >= 5 && !strcmp(argv[1], "--grid"))
+		return gridrun(argv[2], atoi(argv[3]), argv + 4, argc - 4);
+		
 	if (argc > 1) {
 		printf("usage: tinynode [--version | --parse file | --net cycles file...]\n");
 		return 1;

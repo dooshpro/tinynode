@@ -41,5 +41,6 @@ static inline int is_port(ArgKind k)
 
 void node_init(Node *n); 
 void vm_tick(Node **list, int count);
+void node_reset(Node *n); 
 
 #endif

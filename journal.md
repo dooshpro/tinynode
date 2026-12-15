@@ -1,3 +1,22 @@
+**15/12/2026 - ฅ^•ع•^ฅ**
+
+(half it it was done yesterday)
+- `Machine` = w x h grid of nodes (max 4x3)
+- `mach_init` makes nodes and wires neighbours up down left right
+- `mach_load` will parse src txt into one node
+- `mach_tick` will run 1 cycle for grid and bump `cycles`
+- `mach_reset` puts every node back to start without disturbing wiring or code. 
+
+- nodes are stored in array, row by row so node at (x,y) is `nodes[y * w + x]` (see `mach_at(m, x, y)`)
+- used a `list[]` of pointers cuz `vm_tick` takes a list
+- also `--net cycles file..` still works bur irs 1 row machine now. so its max 4 nodes(was 8)
+- new `--grid wxh cycles file` loads files row by row. file called `-` means leave node empty
+- also splitted `node_init` into `node_reset` + `node_init`. reset will put regs back, init also clears the neighbour. reset cant clear neighbours or the grid would lose its wiring.
+- WAIT I DONT THINK WE HAVE A DEADLOCK DETECTION EITHER. added to todolist. 
+- writing to side with no neighbor (like top row MOV 1, UP) blocks forever. 
+- `mach_init` has to set `prog.count = 0` on every node, cuz `node_init` doesnt touch the program and stack `Machine` is full of garbage. forgetting this will make empty nodes run random instructions. 
+--- 
+
 **13/12/2026 - ૮( •᷄ ࡇ •᷅ )**
 
 - ports work `UP`, `DOWN`, `LEFT`, `RIGHT`, `ANY`, `LAST` and `NIL`
@@ -22,7 +41,7 @@ node 1 would see node 0's write from same tick but not vice versa.
         - **commit: all finish. matched reader get value, matched writer move on. blocked node just sit.**
         - nothing in plan can see what commit does so order wont matter
 
-
+---
 
 **12/12/2026 - ₍ᐢ. _ .ᐢ₎**
 

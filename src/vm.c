@@ -2,7 +2,7 @@
 
 static const int prio[4] = {D_UP, D_LEFT, D_RIGHT, D_DOWN};
 
-void node_init(Node *n)
+void node_reset(Node *n)
 {
         n->acc = 0;
         n->bak = 0; 
@@ -11,6 +11,11 @@ void node_init(Node *n)
         n->have = 0;
         n->cur = NULL;
         n->state = S_IDLE;
+}
+
+void node_init(Node *n)
+{
+        node_reset(n); 
         for (int i = 0; i < 4; i++)
                 n->nb[i] = NULL;
 }
