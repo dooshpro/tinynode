@@ -1,3 +1,77 @@
+**16/12/2026 - ᵔ⤙ᵔ**
+
+yooo so now numbers can go in and come out of grid. and game can tell if output is right.
+- input node sits above a top row node and sends no. to the node's UP port and only moves on when no. was taken.
+- output node sits below bottom row node and reads its DOWN port. every no. that comes is compared to expected stream.
+- puzzle: name, grid size, list of i/p and o/p streams (col + no.)
+- `puzzle_setup` builds a machine from it
+- `mach_status` says running, solved(every output got all its numbers and nothing was wrong) or failed (first wrong no.)
+- also i didnt write a second struct. io nodes are normal `Node`s with a `kind`(`K_CODE`, `K_IN`, `K_OUT`) and their own plan/commit. 
+- that way `match()` doesnt need to know about them at all 
+- an input node is just a neighbor thats always writing and output node is one always reading. 
+- neighbour wiring is done both ways. same as grid. 
+- `vm_tick` list now has grid nodes + IO nodes(`nlist`), so one loop runs all of em
+- stream data is pointer into `Puzzle`, not a copy. 
+- output keeps going after first wrong value but only ifrst mismatch is remembered (`badat`, `badgot`). enuf for a nice error message. 
+- `MOV UP, DOWN` is 2 cycles per number (read, write). 
+- pass thru on puzzle 0 is 12 cycles for 6 numbers. might care when scoring.
+
+
+```bash
+puzzle: pass (1x1)
+
+cycle 1
+   0    0 - | 
+in0 1/6 out1 0/6
+
+cycle 2
+   0    0 - | 
+in0 1/6 out1 1/6
+
+cycle 3
+   0    0 - | 
+in0 2/6 out1 1/6
+
+cycle 4
+   0    0 - | 
+in0 2/6 out1 2/6
+
+cycle 5
+   0    0 - | 
+in0 3/6 out1 2/6
+
+cycle 6
+   0    0 - | 
+in0 3/6 out1 3/6
+
+cycle 7
+   0    0 - | 
+in0 4/6 out1 3/6
+
+cycle 8
+   0    0 - | 
+in0 4/6 out1 4/6
+
+cycle 9
+   0    0 - | 
+in0 5/6 out1 4/6
+
+cycle 10
+   0    0 - | 
+in0 5/6 out1 5/6
+
+cycle 11
+   0    0 - | 
+in0 6/6 out1 5/6
+
+cycle 12
+   0    0 - | 
+in0 6/6 out1 6/6
+
+solved in 12 cycles
+
+```
+---
 **15/12/2026 - ฅ^•ع•^ฅ**
 
 (half it it was done yesterday)
@@ -6,7 +80,6 @@
 - `mach_load` will parse src txt into one node
 - `mach_tick` will run 1 cycle for grid and bump `cycles`
 - `mach_reset` puts every node back to start without disturbing wiring or code. 
-
 - nodes are stored in array, row by row so node at (x,y) is `nodes[y * w + x]` (see `mach_at(m, x, y)`)
 - used a `list[]` of pointers cuz `vm_tick` takes a list
 - also `--net cycles file..` still works bur irs 1 row machine now. so its max 4 nodes(was 8)
@@ -95,3 +168,4 @@ oh btw. the parser is somewhat completed. it was heavily inspired by intel 8085 
 - also labels at the eof gets index == count. but since vm wraps pc to 0 its okay
 - opcode and register names are parallel arrays indexed by enums. (and they have to match)
 
+![alt text](img/chat.png)

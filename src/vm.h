@@ -5,6 +5,7 @@
 
 enum { D_UP, D_DOWN, D_LEFT, D_RIGHT, D_ANY };
 enum { S_IDLE, S_RUN, S_RWAIT, S_WWAIT }; 
+enum { K_CODE, K_IN, K_OUT }; 
 
 typedef struct Node Node; 
 
@@ -23,6 +24,11 @@ struct Node
 	int got, gotval; 
 	int sent; 
 	const char *why; 
+	int kind; 
+	int *data; 
+	int ndata; 
+	int pos; 
+	int bad, badat, badgot;
 };
 
 static inline int clamp(int v)

@@ -11,6 +11,8 @@ void node_reset(Node *n)
         n->have = 0;
         n->cur = NULL;
         n->state = S_IDLE;
+        n->pos = 0;
+        n->bad = 0;
 }
 
 void node_init(Node *n)
@@ -18,6 +20,9 @@ void node_init(Node *n)
         node_reset(n); 
         for (int i = 0; i < 4; i++)
                 n->nb[i] = NULL;
+        n->kind = K_CODE;
+        n->data = NULL;
+        n->ndata = 0;
 }
 
 static int getval(Node *n, Arg a)
@@ -88,9 +93,10 @@ static void run (Node *n, Instr *in, int v)
                                 next = in->target;
                         break;
                 case OP_JLZ:
-                        if (n->acc < 0)
-                                next = in->target; 
-                case OP_JRO:
+		        if (n->acc < 0)
+			        next = in->target;
+		        break;
+	        case OP_JRO:
                         next = n->pc + v;
                         if (next < 0)
                                 next = 0; 
@@ -104,6 +110,43 @@ static void run (Node *n, Instr *in, int v)
         n->pc = next; 
 }
 
+static void io_plan(Node *n)
+{
+	n->got = 0;
+	n->sent = 0;
+	n->why = "";
+
+	if (n->kind == K_OUT) {
+		n->state = S_RWAIT;
+		n->port = D_UP;
+		return;
+	}
+	if (n->pos >= n->ndata) {
+		n->state = S_IDLE;
+		return;
+	}
+	n->state = S_WWAIT;
+	n->port = D_DOWN;
+	n->val = n->data[n->pos];
+}
+
+static void io_commit(Node *n)
+{
+        if (n->kind == K_IN) {
+                if (n->state == S_WWAIT && n->sent)
+                        n->pos++;
+                return;
+        }
+        if (!n->got)
+                return;
+        if (!n->bad && (n->pos >= n->ndata || n->data[n->pos] != n->gotval)) {
+                n->bad = 1; 
+                n->badat = n->pos;
+                n->badgot = n->gotval;
+        }
+        n->pos++;
+}
+
 static void plan(Node *n)
 {
         Instr *in; 
@@ -111,6 +154,10 @@ static void plan(Node *n)
         n->got = 0; 
         n->sent = 0;
         n->why = "";
+        if (n->kind != K_CODE) {
+                io_plan(n);
+                return;
+        }
         if (n->prog.count == 0) {
                 n->state = S_IDLE; 
                 return; 
@@ -170,6 +217,11 @@ static void commit (Node *n)
         Instr *in = n->cur; 
         int v; 
         
+        if (n->kind != K_CODE) {
+                io_commit(n);
+                return;
+        }
+
         switch (n->state) {
         case S_IDLE: 
                 return; 
