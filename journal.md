@@ -1,3 +1,20 @@
+**17/12/2026 - (ᵕ–﹏–)**
+
+aaaachhooooow!!!
+
+the puzzles come from .puz files now. and `--puzzle` takes a file path instead of a no.
+```
+name: pass thru
+desc: move every number from input to output.
+size: 1 1
+in: 0 5 -3 7
+out: 0 5 -3 7
+```
+- `size: w h` (max 4 3)
+- `in:` / `out:` first no. is column, rest is stream. max 4 of each, one per column.
+- `desc:` can be repeated. the lines get joined with \n.
+- can use # comments too. 
+---
 **16/12/2026 - ᵔ⤙ᵔ**
 
 yooo so now numbers can go in and come out of grid. and game can tell if output is right.

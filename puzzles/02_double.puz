@@ -1,0 +1,6 @@
+name: double input
+desc: multiply every input number by 2 and send it to the output
+desc: results stay inside -999..999
+size: 1 2
+in: 0 5 -3 7 0 12 -40 99 -8
+out: 0 10 -6 14 0 24 -80 198 -16

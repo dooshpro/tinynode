@@ -13,13 +13,14 @@ typedef struct {
 
 typedef struct {
         char name[40]; 
+        char desc[200];
         int w, h; 
         int nin, nout; 
         Stream in[MAX_W];
         Stream out[MAX_W]; 
 } Puzzle;
 
-int puzzle_builtin(int which, Puzzle *p); 
+int puzzle_load(char *path, Puzzle *p, ParseError *err); 
 int puzzle_setup(Machine *m, Puzzle *p);
 
 #endif

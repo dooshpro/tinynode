@@ -154,15 +154,19 @@ int gridrun(char *dims, int cycles, char **files, int nfiles)
 	return 0;
 }
 
-int puzzlerun(int which, int cycles, char **files, int nfiles)
+int puzzlerun(char *path, int cycles, char **files, int nfiles)
 {
 	Machine m;
 	Puzzle p;
+	ParseError perr; 
 	Node *n; 
 	int t, i, st = ST_RUN;
 
-	if (puzzle_builtin(which, &p) < 0){
-		printf("np builtin puzzle %d (try 0 or 1)\n", which);
+	if (puzzle_load(path, &p, &perr) < 0) {
+		if (perr.line)
+			printf("%s: line %d: %s\n", path, perr.line, perr.msg);
+		else
+			printf("%s: %s\n", path, perr.msg);
 		return 1;
 	}
 	if (puzzle_setup(&m, &p) < 0) {
@@ -176,7 +180,11 @@ int puzzlerun(int which, int cycles, char **files, int nfiles)
 	if (loadfiles(&m, files, nfiles) < 0)
 		return 1;
 
-	printf("puzzle: %s (%dx%d)\n\n", p.name, p.w, p.h);
+	printf("puzzle: %s (%dx%d)\n", p.name, p.w, p.h);
+	if (p.desc[0])
+		printf("%s\n", p.desc);
+	printf("\n");
+
 	for (t = 0; t < cycles && st == ST_RUN; t++) {
 		mach_tick(&m);
 		dump(&m);
@@ -247,12 +255,12 @@ int main(int argc, char **argv)
 		return gridrun(argv[2], atoi(argv[3]), argv + 4, argc - 4);
 	
 	if (argc >= 4 && !strcmp(argv[1], "--puzzle")) 
-		return puzzlerun(atoi(argv[2]), atoi(argv[3]), argv + 4, argc - 4);
+		return puzzlerun(argv[2], atoi(argv[3]), argv + 4, argc - 4);
 		
 	if (argc > 1) {
 		printf("usage: tinynode [--version | --parse file | --net cycles file...]\n");
 		printf("                 | --grid WxH cycles file...\n");
-		printf("                 | --puzzle n cycles file...]\n");
+		printf("                 | --puzzle file cycles file...]\n");
 		return 1;
 	}
 

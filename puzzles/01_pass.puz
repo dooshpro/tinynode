@@ -1,0 +1,5 @@
+name: pass thru
+desc: move every number from input to ouput
+size: 1 1
+in: 0 5 -3 7 0 12 -40 99 -8
+out: 0 5 -3 7 0 12 -40 99 -8
