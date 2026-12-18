@@ -1,0 +1,21 @@
+#ifndef TERM_H
+#define TERM_H
+
+#define OFF "\x1b[0m"
+#define BOLD "\x1b[1m"
+#define DIM "\x1b[2m"
+#define RED "\x1b[31m"
+#define GRN "\x1b[32m"
+#define YEL "\x1b[33m"
+
+enum { KEY_UP = 1000, KEY_DOWN, KEY_LEFT, KEY_RIGHT };
+
+int term_open(void);
+void term_close(void);
+int term_key(void);
+void term_size(int *rows, int *cols);
+void frame_begin(void);
+void put(int row, int col, const char *fmt, ...);
+void frame_end(void);
+
+#endif

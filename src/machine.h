@@ -7,6 +7,7 @@
 #define MAX_H 3
 #define MAX_NODES (MAX_W * MAX_H)
 #define MAX_IO 8
+#define TEXT_LEN (MAX_LINES * (MAX_LINE_LEN + 1) + 1)
 
 enum { ST_RUN, ST_SOLVED, ST_FAILED }; 
 
@@ -17,6 +18,7 @@ typedef struct
         Node *list[MAX_NODES + MAX_IO]; 
         int w, h, n; 
         int nio, nlist;
+        char text[MAX_NODES][TEXT_LEN];
         int cycles; 
 } Machine;
 

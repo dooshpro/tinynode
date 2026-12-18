@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -g -MMD -MP
+CFLAGS = -std=c11 -D_DEFAULT_SOURCE -Wall -Wextra -g -MMD -MP
 BIN = tinynode
 
 SRC = $(wildcard src/*.c)

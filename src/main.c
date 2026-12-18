@@ -5,6 +5,7 @@
 #include "vm.h"
 #include "machine.h"
 #include "puzzle.h"
+#include "ui.h"
 
 #define VERSION "1.0"
 
@@ -57,8 +58,8 @@ char flag(Node *n)
 
 void dump(Machine *m)
 {
-	int x, y; 
-	Node *n; 
+	int x, y;
+	Node *n;
 
 	printf("cycle %d\n", m->cycles);
 	for (y = 0; y < m->h; y++) {
@@ -74,11 +75,11 @@ void dump(Machine *m)
 void iostat(Machine *m)
 {
 	Node *n;
-	int i; 
+	int i;
 
 	for (i = 0; i < m->nio; i++) {
 		n = &m->io[i];
-		printf("%s%d %d/%d%s	", n->kind == K_IN ? "in" : "out", i,
+		printf("%s%d %d/%d%s\t", n->kind == K_IN ? "in" : "out", i,
 			n->pos, n->ndata, n->bad ? " BAD" : "");
 	}
 	printf("\n\n");
@@ -92,17 +93,17 @@ int loadfiles(Machine *m, char **files, int nfiles)
 
 	for (i = 0; i < nfiles; i++) {
 		if (!strcmp(files[i], "-"))
-			continue; 
-		text = slurp(files[i]); 
+			continue;
+		text = slurp(files[i]);
 		if (!text) {
-			perror(files[i]); 
+			perror(files[i]);
 			return -1;
 		}
 		if (mach_load(m, i, text, &err) < 0) {
 			printf("%s: line %d: %s\n", files[i], err.line, err.msg);
 			return -1;
 		}
-		free(text); 
+		free(text);
 	}
 	return 0;
 }
@@ -131,21 +132,21 @@ int netrun(int cycles, char **files, int nfiles)
 
 int gridrun(char *dims, int cycles, char **files, int nfiles)
 {
-	Machine m; 
+	Machine m;
 	int w, h, t;
 
 	if (sscanf(dims, "%dx%d", &w, &h) != 2 || mach_init(&m, w, h) < 0) {
 		printf("bad size, max %dx%d\n", MAX_W, MAX_H);
-		return 1; 
+		return 1;
 	}
 	if (nfiles > m.n) {
 		printf("%d files but only %d nodes\n", nfiles, m.n);
-		return 1; 
+		return 1;
 	}
 	if (loadfiles(&m, files, nfiles) < 0)
-		return 1; 
-	
-	printf("cells: acc back flag (. idle, - ran, r wait read, w wait write)\n\n");
+		return 1;
+
+	printf("cells: acc bak flag (. idle, - ran, r wait read, w wait write)\n\n");
 	for (t = 0; t < cycles; t++) {
 		mach_tick(&m);
 		dump(&m);
@@ -154,30 +155,44 @@ int gridrun(char *dims, int cycles, char **files, int nfiles)
 	return 0;
 }
 
-int puzzlerun(char *path, int cycles, char **files, int nfiles)
+int setup(char *path, Puzzle *p, Machine *m, char **files, int nfiles)
 {
-	Machine m;
-	Puzzle p;
-	ParseError perr; 
-	Node *n; 
-	int t, i, st = ST_RUN;
+	ParseError perr;
 
-	if (puzzle_load(path, &p, &perr) < 0) {
+	if (puzzle_load(path, p, &perr) < 0) {
 		if (perr.line)
 			printf("%s: line %d: %s\n", path, perr.line, perr.msg);
 		else
 			printf("%s: %s\n", path, perr.msg);
-		return 1;
+		return -1;
 	}
-	if (puzzle_setup(&m, &p) < 0) {
+	if (puzzle_setup(m, p) < 0) {
 		printf("puzzle is broken\n");
-		return 1; 
+		return -1;
 	}
-	if (nfiles > m.n) {
-		printf("%d files but only %d nodes\n", nfiles, m.n);
-		return 1; 
+	if (nfiles > m->n) {
+		printf("%d files but only %d nodes\n", nfiles, m->n);
+		return -1;
 	}
-	if (loadfiles(&m, files, nfiles) < 0)
+	return loadfiles(m, files, nfiles);
+}
+
+int uirun(char *path, char **files, int nfiles)
+{
+	Machine m;
+	Puzzle p;
+	if (setup(path, &p, &m, files, nfiles) < 0)
+		return 1;
+	return ui_run(&m, &p);
+}
+
+int puzzlerun(char *path, int cycles, char **files, int nfiles)
+{
+	Machine m;
+	Puzzle p;
+	Node *n;
+	int t, i, st = ST_RUN;
+	if (setup(path, &p, &m, files, nfiles) < 0)
 		return 1;
 
 	printf("puzzle: %s (%dx%d)\n", p.name, p.w, p.h);
@@ -200,11 +215,11 @@ int puzzlerun(char *path, int cycles, char **files, int nfiles)
 		for (i = 0; i < m.nio; i++) {
 			n = &m.io[i];
 			if (n->kind != K_OUT || !n->bad)
-				continue; 
+				continue;
 			printf("wrong output #%d: ", n->badat + 1);
 			if (n->badat < n->ndata)
 				printf("expected %d, ", n->data[n->badat]);
-			else 
+			else
 				printf("too many values, ");
 			printf("got %d\n", n->badgot);
 		}
@@ -253,14 +268,18 @@ int main(int argc, char **argv)
 
 	if (argc >= 5 && !strcmp(argv[1], "--grid"))
 		return gridrun(argv[2], atoi(argv[3]), argv + 4, argc - 4);
-	
-	if (argc >= 4 && !strcmp(argv[1], "--puzzle")) 
+
+	if (argc >= 4 && !strcmp(argv[1], "--puzzle"))
 		return puzzlerun(argv[2], atoi(argv[3]), argv + 4, argc - 4);
-		
+
+	if (argc >= 3 && !strcmp(argv[1], "--ui"))
+		return uirun(argv[2], argv + 3, argc - 3);
+
 	if (argc > 1) {
 		printf("usage: tinynode [--version | --parse file | --net cycles file...]\n");
 		printf("                 | --grid WxH cycles file...\n");
-		printf("                 | --puzzle file cycles file...]\n");
+		printf("                 | --puzzle file cycles file...\n");
+		printf("                 | --ui puzzle file...]\n");
 		return 1;
 	}
 

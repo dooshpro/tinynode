@@ -1,3 +1,27 @@
+**18/12/2026 - ૮ • ﻌ - ა**
+full screen view: `tinynode --ui puzzle.puz nodefile...` 
+- grid of node boxes(acc, bak, and what the node is doing)
+- i tried to make it like the tis100 boxes but eh
+- there is side panel with code of the selected node
+- a `>` on the next line it will run + acc/bak/last/pc
+- for cycle count there are statuses RUNNING/SOLVED/FAILED and a red line telling errors
+- kept the keys like nudoku
+- uh terminal resizing breaks the layout. ill read about it and try to fix that too.
+
+```bash
+ double input  1x2  cycle 12  RUNNING            node 0,0
+                                              +--------------------+
+ in 3/8 v12                                   |>MOV UP, DOWN       |
+ +----------+  +----------+                   |                    |
+ |ACC    0  |  |ACC    0  |                   ...
+ |BAK    0  |  |BAK    0  |                   +--------------------+
+ |RUN       |  |IDLE      |                  ACC    0   BAK    0
+ +----------+  +----------+                  LAST NONE  PC 0
+ out 2/8
+ arrows/hjkl: select   s: step   r: reset   q: quit
+
+ ```
+---
 **17/12/2026 - (ᵕ–﹏–)**
 
 aaaachhooooow!!!
