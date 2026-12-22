@@ -3,9 +3,14 @@
 
 #include "machine.h"
 #include "puzzle.h"
+#include "editor.h"
 
 typedef struct {
-        int sx, sy;
+	int sx, sy;
+	int editing;
+	int errline;
+	char msg[80];
+	Editor ed;
 } Ui;
 
 void ui_draw(Ui *u, Machine *m, Puzzle *p);

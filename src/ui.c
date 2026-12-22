@@ -100,6 +100,24 @@ static void draw_panel(Ui *u, Machine *m)
 	put(21, 56, "LAST %-5s  PC %d", n->last < 0 ? "NONE" : dirs[n->last], n->pc);
 }
 
+static void draw_editor(Ui *u)
+{
+	Editor *e = &u->ed;
+	int i, bad;
+	put(2, 56, BOLD YEL "editing %d,%d" OFF, u->sx, u->sy);
+	put(3, 56, "┌" WLINE "┐");
+	for (i = 0; i < MAX_LINES; i++) {
+		bad = (i + 1 == u->errline);
+		if (i < e->n)
+			put(4 + i, 56, "│%s%c%-19s" OFF "│", bad ? RED : "",
+				bad ? '!' : ' ', e->line[i]);
+		else
+			put(4 + i, 56, "│" DIM " ~" OFF "%18s│", "");
+	}
+	put(4 + MAX_LINES, 56, "└" WLINE "┘");
+	put(20, 56, "ln %d/%d  col %d/%d", e->cy + 1, MAX_LINES, e->cx, MAX_LINE_LEN);
+}
+
 static void draw_error(Machine *m)
 {
 	Node *n;
@@ -131,10 +149,51 @@ void ui_draw(Ui *u, Machine *m, Puzzle *p)
 	for (y = 0; y < m->h; y++)
 		for (x = 0; x < m->w; x++)
 			draw_node(u, m, x, y);
-	draw_panel(u, m);
-	draw_error(m);
-	put(23, 2, DIM "arrows/hjkl: select   s: step   r: reset   q: quit" OFF);
+	if (u->editing) {
+		draw_editor(u);
+		if (u->msg[0])
+			put(22, 2, RED "%s" OFF, u->msg);
+		put(23, 2, DIM "esc: save   ctrl-c: discard   ctrl-k: delete line" OFF);
+		cursor_at(4 + u->ed.cy, 58 + u->ed.cx);
+	} else {
+		draw_panel(u, m);
+		draw_error(m);
+		put(23, 2, DIM "arrows/hjkl: select   e: edit   s: step   r: reset   q: quit" OFF);
+	}
 	frame_end();
+}
+
+static void edit_key(Ui *u, Machine *m, int k)
+{
+	int idx = u->sy * m->w + u->sx;
+	char text[TEXT_LEN];
+	ParseError err;
+	int len;
+
+	if (k == 3) {
+		u->editing = 0;
+		u->errline = 0;
+		u->msg[0] = 0;
+		return;
+	}
+	u->errline = 0;
+	u->msg[0] = 0;
+	if (k != 27) {
+		ed_key(&u->ed, k);
+		return;
+	}
+	ed_text(&u->ed, text);
+	if (mach_load(m, idx, text, &err) == 0) {
+		u->editing = 0;
+		return;
+	}
+	u->errline = err.line;
+	snprintf(u->msg, sizeof(u->msg), "line %d: %s", err.line, err.msg); 
+	if (err.line >= 1 && err.line <= u->ed.n)
+		u->ed.cy = err.line - 1;
+	len = (int)strlen(u->ed.line[u->ed.cy]);
+	if (u->ed.cx > len)
+		u->ed.cx = len;
 }
 
 int ui_run(Machine *m, Puzzle *p)
@@ -158,6 +217,10 @@ int ui_run(Machine *m, Puzzle *p)
 		k = 0;
 		while (!k)
 			k = term_key();
+		if (u.editing) {
+			edit_key(&u, m, k);
+			continue;
+		}
 		if (k == 'q' || k == 3)
 			break;
 
@@ -187,6 +250,12 @@ int ui_run(Machine *m, Puzzle *p)
 			break;
 		case 'r':
 			mach_reset(m);
+			break;
+		case 'e':
+		case 13:
+			mach_reset(m);
+			ed_load(&u.ed, m->text[u.sy * m->w + u.sx]);
+			u.editing = 1;
 			break;
 		}
 	}

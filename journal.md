@@ -1,5 +1,31 @@
+**22/12/2026**
+
+code editorrrrrrr >.<
+- in `--ui`, select node and press enter. 
+- all basic box features like tis100 code box 
+- esc will save and parse text. if error, bad line will get a red !
+- and cursor will jump to bad line and message will be shown at bottom
+- `ctrl+c` throws the changes away
+ 
+- editor works on array of lines (Editor) instead of flat text
+- `ed_load` splits node text into lines when opened
+- `ed_text` joins them back when pressed esc
+- and `mach_load` does the same parse 
+   - store as before, `editor.c` doesnt know anything about screen.
+   - it only gets keys
+- parsing replaces instruction array and nodes keep pointers into it (`cur`). 
+- resetting first so nothing is pointing at the old code
+- `mach_load` parses into temporary `Program` and only copies it if parse worked
+- before this failed parse left half filled program in node. :anga:
+- `term_key` reads escape sequence properly (idk how to explain this)
+- also opening editor resets every node, not only the one we are editing. thats an issue rn. 
+
+
+--- 
+
 **18/12/2026 - ૮ • ﻌ - ა**
-full screen view: `tinynode --ui puzzle.puz nodefile...` 
+
+full screen view: `./tinynode --ui puzzle.puz nodefile...` 
 - grid of node boxes(acc, bak, and what the node is doing)
 - i tried to make it like the tis100 boxes but eh
 - there is side panel with code of the selected node

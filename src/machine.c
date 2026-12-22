@@ -46,8 +46,11 @@ int mach_init(Machine *m, int w, int h)
 
 int mach_load(Machine *m, int idx, const char *text, ParseError *err)
 {
-	int rc = parse_program(text, &m->nodes[idx].prog, err);
+	Program tmp;
+	int rc = parse_program(text, &tmp, err);
+
 	if (rc == 0) {
+		m->nodes[idx].prog = tmp;
 		strncpy(m->text[idx], text, TEXT_LEN - 1);
 		m->text[idx][TEXT_LEN - 1] = 0;
 	}
