@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include "term.h"
 #include <string.h>
+#include <poll.h>
 
 #define FBSIZE 65536
 
@@ -86,6 +87,17 @@ int term_key(void)
 	return 0;
 }
 
+int term_key_wait(int ms)
+{
+	struct pollfd pf;
+
+	pf.fd = 0;
+	pf.events = POLLIN;
+	if (poll(&pf, 1, ms) <= 0)
+		return -1;
+	return term_key();
+}
+
 void term_size(int *rows, int *cols)
 {
 	struct winsize ws;
@@ -101,7 +113,7 @@ void term_size(int *rows, int *cols)
 
 void frame_begin(void)
 {
-	fblen = sprintf(fb, "\x1b[?25l\x1b[2J");
+	fblen = sprintf(fb, "\x1b[?2026h\x1b[?25l\x1b[2J");
 }
 
 void put(int row, int col, const char *fmt, ...)
@@ -127,6 +139,7 @@ void cursor_at(int row, int col)
 
 void frame_end(void)
 {
+	fblen += sprintf(fb + fblen, "\x1b[?2026l");
 	fwrite(fb, 1, fblen, stdout);
-	fflush(stdout); 
+	fflush(stdout);
 }

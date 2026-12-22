@@ -9,6 +9,8 @@ typedef struct {
 	int sx, sy;
 	int editing;
 	int errline;
+	int running;
+	int speed;
 	char msg[80];
 	Editor ed;
 } Ui;

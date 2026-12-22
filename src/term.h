@@ -13,6 +13,7 @@ enum { KEY_UP = 1000, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END, KEY_DEL 
 int term_open(void);
 void term_close(void);
 int term_key(void);
+int term_key_wait(int ms);
 void term_size(int *rows, int *cols);
 void frame_begin(void);
 void put(int row, int col, const char *fmt, ...);

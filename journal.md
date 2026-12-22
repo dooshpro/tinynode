@@ -1,4 +1,25 @@
-**22/12/2026**
+**22/12/2026 - (ง •̀_•́)ง**
+
+da machine can run by itself now, not jus one `s` at time
+- `p` or space: run/pause
+- `s`: one step 
+- `+/-`: speed - 2, 4, 10, 20 and 50 cycles/sec
+- `r`: reset(also stops run)
+- the key loop used to block on keyboard. now it waits with `poll()`
+```
+next = time of next tick
+loop:
+    draw
+    wait for key but not past `next`
+    if running and now >= next: tick, next = now + delay
+    if key: handle it
+```
+- run stops on own on `SOLVED` or `FAILED`
+- the title shows `RUN` or `PAUSED` and speed. (changed from `RUNNING` to `unsolved`)
+- tick check is separate from key check (O . o)
+
+---
+**22/12/2026 - (╯°□°)╯︵ ┻━┻**
 
 code editorrrrrrr >.<
 - in `--ui`, select node and press enter. 
@@ -6,7 +27,6 @@ code editorrrrrrr >.<
 - esc will save and parse text. if error, bad line will get a red !
 - and cursor will jump to bad line and message will be shown at bottom
 - `ctrl+c` throws the changes away
- 
 - editor works on array of lines (Editor) instead of flat text
 - `ed_load` splits node text into lines when opened
 - `ed_text` joins them back when pressed esc
@@ -164,12 +184,10 @@ solved in 12 cycles
 - write block until neighbour reads it
 - `ANY` takes whichever last neighbour is ready
 - `LAST` is port `ANY` used most recently. if not one yet, acts like `NIL`
-
 - also removed `node_step()`. `vm_tick(list, count)` runs whole bunch of nodes one cycle
 - `--run` in main replaced by `--net cycles file` which wires file in row
 - node i's `RIGHT` is node i+1, node i+1's LEFT is node i. 
 - single file will work too
-
 - **using three phases** because if node 0 ran then node 1, 
 node 1 would see node 0's write from same tick but not vice versa. 
 - result would depend on array order. so tick is ([8289 who??](https://datasheet4u.com/download/493146/D8289.html))

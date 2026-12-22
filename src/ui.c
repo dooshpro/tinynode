@@ -2,11 +2,21 @@
 #include <string.h>
 #include "term.h"
 #include "ui.h"
+#include <time.h>
 
 #define HLINE "──────────"
 #define WLINE HLINE HLINE
+#define NSPEEDS 5
 
 static const char *dirs[] = {"UP", "DOWN", "LEFT", "RIGHT"};
+static const int speeds[NSPEEDS] = {500, 250, 100, 50, 20};
+
+static long now_ms(void)
+{
+	struct timespec ts;
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 static const char *state_name(Node *n)
 {
@@ -19,17 +29,18 @@ static const char *state_name(Node *n)
 	return "RUN";
 }
 
-static void draw_title(Machine *m, Puzzle *p)
+static void draw_title(Ui *u, Machine *m, Puzzle *p)
 {
 	int st = mach_status(m);
-	const char *s = "RUNNING";
+	const char *s = "unsolved";
 
 	if (st == ST_SOLVED)
 		s = GRN "SOLVED" OFF;
 	else if (st == ST_FAILED)
 		s = RED "FAILED" OFF;
-	put(1, 2, BOLD "%s" OFF "   %dx%d   cycle %d   %s",
-		p->name, m->w, m->h, m->cycles, s);
+	put(1, 2, BOLD "%s" OFF "  %dx%d  cycle %d  %s  %s  speed %d/%d",
+		p->name, m->w, m->h, m->cycles, s,
+		u->running ? GRN "RUN" OFF : "PAUSED", u->speed + 1, NSPEEDS);
 }
 
 static void draw_node(Ui *u, Machine *m, int x, int y)
@@ -144,7 +155,7 @@ void ui_draw(Ui *u, Machine *m, Puzzle *p)
 	int x, y;
 
 	frame_begin();
-	draw_title(m, p);
+	draw_title(u, m, p);
 	draw_io(m);
 	for (y = 0; y < m->h; y++)
 		for (x = 0; x < m->w; x++)
@@ -158,7 +169,7 @@ void ui_draw(Ui *u, Machine *m, Puzzle *p)
 	} else {
 		draw_panel(u, m);
 		draw_error(m);
-		put(23, 2, DIM "arrows/hjkl: select   e: edit   s: step   r: reset   q: quit" OFF);
+		put(23, 2, DIM "hjkl: select  e: edit  s: step  p: run/pause  +/-: speed  r: reset  q: quit" OFF);
 	}
 	frame_end();
 }
@@ -188,7 +199,7 @@ static void edit_key(Ui *u, Machine *m, int k)
 		return;
 	}
 	u->errline = err.line;
-	snprintf(u->msg, sizeof(u->msg), "line %d: %s", err.line, err.msg); 
+	snprintf(u->msg, sizeof(u->msg), "line %d: %s", err.line, err.msg);
 	if (err.line >= 1 && err.line <= u->ed.n)
 		u->ed.cy = err.line - 1;
 	len = (int)strlen(u->ed.line[u->ed.cy]);
@@ -196,9 +207,19 @@ static void edit_key(Ui *u, Machine *m, int k)
 		u->ed.cx = len;
 }
 
+static void step(Ui *u, Machine *m)
+{
+	if (mach_status(m) != ST_RUN)
+		return;
+	mach_tick(m);
+	if (mach_status(m) != ST_RUN)
+		u->running = 0;
+}
+
 int ui_run(Machine *m, Puzzle *p)
 {
 	Ui u;
+	long next = 0, wait;
 	int k, rows, cols;
 
 	term_size(&rows, &cols);
@@ -212,11 +233,23 @@ int ui_run(Machine *m, Puzzle *p)
 	}
 
 	memset(&u, 0, sizeof(u));
+	u.speed = 1; 
 	for (;;) {
 		ui_draw(&u, m, p);
-		k = 0;
-		while (!k)
-			k = term_key();
+		wait = -1;
+		if (u.running) {
+			wait = next - now_ms();
+			if (wait < 0)
+				wait = 0;
+		}
+		k = term_key_wait((int)wait);
+
+		if (u.running && now_ms() >= next) {
+			step(&u, m);
+			next = now_ms() + speeds[u.speed];
+		}
+		if (k <= 0)
+			continue;
 		if (u.editing) {
 			edit_key(&u, m, k);
 			continue;
@@ -245,14 +278,34 @@ int ui_run(Machine *m, Puzzle *p)
 			if (u.sy < m->h - 1)
 				u.sy++;
 			break;
+		case 'p':
+		case ' ':
+			if (mach_status(m) == ST_RUN) {
+				u.running = !u.running;
+				next = now_ms();
+			}
+			break;
 		case 's':
-			mach_tick(m);
+			u.running = 0;
+			step(&u, m);
+			break;
+		case '+':
+		case '=':
+			if (u.speed < NSPEEDS - 1)
+				u.speed++;
+			break;
+		case '-':
+		case '_':
+			if (u.speed > 0)
+				u.speed--;
 			break;
 		case 'r':
+			u.running = 0;
 			mach_reset(m);
 			break;
 		case 'e':
 		case 13:
+			u.running = 0;
 			mach_reset(m);
 			ed_load(&u.ed, m->text[u.sy * m->w + u.sx]);
 			u.editing = 1;
