@@ -126,3 +126,16 @@ void mach_reset(Machine *m)
 		node_reset(m->list[i]);
 	m->cycles = 0;
 }
+
+void mach_score(Machine *m, Score *s)
+{
+	int i; 
+	s->cycles = m->cycles; 
+	s->nodes = 0; 
+	s->instrs = 0; 
+	for (i = 0; i < m->n; i++) {
+		if (m->nodes[i].prog.count > 0)
+			s->nodes++; 
+		s->instrs += m->nodes[i].prog.count;
+	}
+}

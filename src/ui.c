@@ -150,6 +150,19 @@ static void draw_error(Machine *m)
 	}
 }
 
+static void draw_score(Machine *m)
+{
+	Score s; 
+	int st = mach_status(m); 
+	if (st == ST_FAILED)
+		return; 
+	mach_score(m, &s); 
+	if (st == ST_SOLVED)
+		put(22, 2, BOLD GRN "SOLVED" OFF "  cycles %d   nodes %d   instructions %d", s.cycles, s.nodes, s.instrs);
+	else 
+		put(22, 2, DIM "nodes %d   instructions %d" OFF, s.nodes, s.instrs); 
+}
+
 void ui_draw(Ui *u, Machine *m, Puzzle *p)
 {
 	int x, y;
@@ -169,6 +182,7 @@ void ui_draw(Ui *u, Machine *m, Puzzle *p)
 	} else {
 		draw_panel(u, m);
 		draw_error(m);
+		draw_score(m);
 		put(23, 2, DIM "hjkl: select  e: edit  s: step  p: run/pause  +/-: speed  r: reset  q: quit" OFF);
 	}
 	frame_end();

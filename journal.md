@@ -1,3 +1,15 @@
+**23/12/2026 - ( ˘ω˘ )**
+
+smol commit. i added scores to the puzzles. solved puzzles
+get score with three numbers - cycles, nodes and instructions
+- `mach_score(m, &score)` works it out from machine, nothing is stored anywhere
+- its shown in `--ui` and `--puzzle`
+- some issues ill try to fix today: 
+        - scores arent remembered, so a bad run looks same as good run 
+        - cycle counts waiting cycles too (ill use copilot for it fosho)
+        - target score comparison
+        
+---
 **22/12/2026 - (ง •̀_•́)ง**
 
 da machine can run by itself now, not jus one `s` at time

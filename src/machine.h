@@ -13,6 +13,13 @@ enum { ST_RUN, ST_SOLVED, ST_FAILED };
 
 typedef struct
 {
+        int cycles; 
+        int nodes; 
+        int instrs; 
+} Score;
+
+typedef struct
+{
         Node nodes[MAX_NODES]; 
         Node io[MAX_IO];
         Node *list[MAX_NODES + MAX_IO]; 
@@ -30,5 +37,6 @@ int mach_status(Machine *m);
 Node *mach_at(Machine *m, int x, int y); 
 void mach_tick(Machine *m); 
 void mach_reset(Machine *m); 
+void mach_score(Machine *m, Score *s);
 
 #endif

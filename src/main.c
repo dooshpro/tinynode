@@ -191,6 +191,7 @@ int puzzlerun(char *path, int cycles, char **files, int nfiles)
 	Machine m;
 	Puzzle p;
 	Node *n;
+	Score sc; 
 	int t, i, st = ST_RUN;
 	if (setup(path, &p, &m, files, nfiles) < 0)
 		return 1;
@@ -208,7 +209,8 @@ int puzzlerun(char *path, int cycles, char **files, int nfiles)
 	}
 
 	if (st == ST_SOLVED) {
-		printf("solved in %d cycles\n", m.cycles);
+		mach_score(&m, &sc);
+		printf("solved in %d cycles, %d nodes, %d instructions\n", sc.cycles, sc.nodes, sc.instrs);
 		return 0;
 	}
 	if (st == ST_FAILED) {
