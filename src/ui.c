@@ -150,17 +150,20 @@ static void draw_error(Machine *m)
 	}
 }
 
-static void draw_score(Machine *m)
+static void draw_score(Ui *u, Machine *m)
 {
 	Score s; 
+	char best[48] = "";
 	int st = mach_status(m); 
 	if (st == ST_FAILED)
 		return; 
+	if (u->sv.solved)
+		snprintf(best, sizeof(best), "   best %dc %dn %di", u->sv.cycles, u->sv.nodes, u->sv.instrs);
 	mach_score(m, &s); 
 	if (st == ST_SOLVED)
-		put(22, 2, BOLD GRN "SOLVED" OFF "  cycles %d   nodes %d   instructions %d", s.cycles, s.nodes, s.instrs);
+		put(22, 2, BOLD GRN "SOLVED" OFF "  cycles %d   nodes %d   instructions %d%s", s.cycles, s.nodes, s.instrs, best);
 	else 
-		put(22, 2, DIM "nodes %d   instructions %d" OFF, s.nodes, s.instrs); 
+		put(22, 2, DIM "nodes %d   instructions %d%s" OFF, s.nodes, s.instrs, best); 
 }
 
 void ui_draw(Ui *u, Machine *m, Puzzle *p)
@@ -182,10 +185,38 @@ void ui_draw(Ui *u, Machine *m, Puzzle *p)
 	} else {
 		draw_panel(u, m);
 		draw_error(m);
-		draw_score(m);
+		draw_score(u, m);
 		put(23, 2, DIM "hjkl: select  e: edit  s: step  p: run/pause  +/-: speed  r: reset  q: quit" OFF);
 	}
 	frame_end();
+}
+
+static void autosave(Ui *u, Machine *m)
+{
+	if (!u->id)
+		return; 
+	save_snapshot(&u->sv, m);
+	save_store(u->id, &u->sv);
+}
+
+static void record_best(Ui *u, Machine *m)
+{
+	Save *sv = &u->sv; 
+	Score s; 
+	mach_score(m, &s); 
+	if (!sv->solved){
+		sv->cycles = s.cycles;
+		sv->nodes = s.nodes; 
+		sv->instrs = s.instrs;
+		sv->solved = 1; 
+		return; 
+	}
+	if (s.cycles < sv->cycles)
+		sv->cycles = s.cycles; 
+	if (s.nodes < sv->nodes)
+		sv->nodes = s.nodes;
+	if (s.instrs < sv->instrs)
+		sv->instrs = s.instrs;
 }
 
 static void edit_key(Ui *u, Machine *m, int k)
@@ -213,7 +244,7 @@ static void edit_key(Ui *u, Machine *m, int k)
 		return;
 	}
 	u->errline = err.line;
-	snprintf(u->msg, sizeof(u->msg), "line %d: %s", err.line, err.msg);
+	snprintf(u->msg, sizeof(u->msg), "line %d: %.64s", err.line, err.msg);
 	if (err.line >= 1 && err.line <= u->ed.n)
 		u->ed.cy = err.line - 1;
 	len = (int)strlen(u->ed.line[u->ed.cy]);
@@ -230,24 +261,37 @@ static void step(Ui *u, Machine *m)
 		u->running = 0;
 }
 
-int ui_run(Machine *m, Puzzle *p)
+int ui_start(void)
 {
-	Ui u;
-	long next = 0, wait;
-	int k, rows, cols;
-
+	int rows, cols; 
 	term_size(&rows, &cols);
 	if (rows < 24 || cols < 80) {
 		printf("terminal too small, need 80x24 (have %dx%d)\n", cols, rows);
-		return 1;
+		return -1;
 	}
 	if (term_open() < 0) {
 		printf("not a terminal\n");
-		return 1;
+		return -1;
 	}
+	return 0;
+}
 
+void ui_stop(void)
+{
+	term_close();
+}
+
+int ui_run(Machine *m, Puzzle *p, const char *id)
+{
+	Ui u;
+	long next = 0, wait;
+	int k;
 	memset(&u, 0, sizeof(u));
 	u.speed = 1; 
+	u.id = id; 
+	if (id && save_load(id, &u.sv) == 0)
+		save_apply(&u.sv, m);
+
 	for (;;) {
 		ui_draw(&u, m, p);
 		wait = -1;
@@ -326,7 +370,6 @@ int ui_run(Machine *m, Puzzle *p)
 			break;
 		}
 	}
-	term_close();
 	return 0;
 }
 

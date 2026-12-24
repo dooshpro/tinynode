@@ -1,0 +1,5 @@
+name: negate
+desc: send the opposite of every input number to the output.
+size: 1 1
+in: 0 5 -3 7 0 12 -40 99 -8
+out: 0 -5 3 -7 0 -12 40 -99 8

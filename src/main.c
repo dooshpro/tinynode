@@ -6,6 +6,7 @@
 #include "machine.h"
 #include "puzzle.h"
 #include "ui.h"
+#include "menu.h"
 
 #define VERSION "1.0"
 
@@ -183,7 +184,9 @@ int uirun(char *path, char **files, int nfiles)
 	Puzzle p;
 	if (setup(path, &p, &m, files, nfiles) < 0)
 		return 1;
-	return ui_run(&m, &p);
+	ui_run(&m, &p, NULL); 
+	ui_stop(); 
+	return 0;
 }
 
 int puzzlerun(char *path, int cycles, char **files, int nfiles)
@@ -285,7 +288,5 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	printf("tinynode %s\n", VERSION);
-	printf("beeeeeeeeeep\n");
-	return 0;
+	return menu_run();
 }

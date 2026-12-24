@@ -1,3 +1,19 @@
+**24/12/2026 - (⁄ ⁄ᵒ̶̶̷́⁄⚰⁄ᵒ̶̶̷̀⁄ ⁄)**
+
+- added few ez puzzles, then a menu with sorted file name and grid size and best score. 
+- also code and best score is saved automatically now.
+- in `/.tinynode`, puzzle save files have 
+   - `best`:  cycles, nodes, instr
+   - `@node`: starts code for node
+```
+best: 16 1 1
+@node 0
+MOV UP, DOWN
+@node 1
+```
+![alt text](/img/mem1.png)![alt text](/img/mem2.png)
+--- 
+
 **23/12/2026 - ( ˘ω˘ )**
 
 smol commit. i added scores to the puzzles. solved puzzles

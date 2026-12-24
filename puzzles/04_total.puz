@@ -1,0 +1,6 @@
+name: running total
+desc: output the sum of all the numbers received so far.
+desc: ACC keeps its value between numbers.
+size: 1 1
+in: 0 5 -3 7 0 12 -40 99 -8
+out: 0 5 2 9 9 21 -19 80 72
