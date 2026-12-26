@@ -1,0 +1,7 @@
+name: difference
+desc: subtract the right input from the left input (in0 - in1).
+desc: send the result out the left column.
+size: 2 1
+in: 0 5 -3 7 0 12 -40 99
+in: 1 2 4 7 -5 10 -15 9
+out: 0 3 -7 0 5 2 -25 90

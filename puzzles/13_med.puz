@@ -1,0 +1,6 @@
+name: running median of 3
+desc: maintain a sliding window of the last 3 numbers from in0.
+desc: once 3 numbers are received, output the middle value.
+size: 3 3
+in: 0 1 5 2 8 3 9 0 -4 6
+out: 0 2 5 3 8 3 0 0

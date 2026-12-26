@@ -1,0 +1,7 @@
+name: sequence reverse
+desc: read non-zero numbers until a 0 arrives.
+desc: output the sequence in reverse order, followed by 0.
+desc: each sequence has at most 5 numbers before the 0.
+size: 3 2
+in: 0 1 2 3 0 8 -4 0 5 9 2 7 0
+out: 0 3 2 1 0 -4 8 0 7 2 9 5 0
