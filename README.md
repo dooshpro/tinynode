@@ -3,7 +3,7 @@
 a smol puzzle game for the terminal. u get a grid
 of tiny nodes, each running a few lines of assembly. wire em together so the right numbers come out the other end.
 
-
+![cover](img/cover.png)
 
 the manual is in `docs/man.pdf`
 
@@ -20,7 +20,7 @@ ur code and best scores are saved in `~/.tinynode/`
 
 ## puzzles
 
-puzzles are text files in `puzzles/`. Look at any `.puz` file to see
+puzzles are text files in `puzzles/`. look at any `.puz` file to see
 the format.
 
 ## debug flags
