@@ -7,6 +7,7 @@
 #include "term.h"
 #include "ui.h"
 #include <dirent.h>
+#include "title.h"
 
 #define MAX_LEVELS 16
 
@@ -76,7 +77,7 @@ static void draw_menu(Level *lv, int n, int sel)
                 done += lv[i].solved; 
         
         frame_begin();
-        put(1, 2, BOLD "tinynode" OFF "   %d/%d solved", done, n);
+        put(1, 2, BOLD "select a puzzle: " OFF "   %d/%d solved", done, n);
         for (i = 0; i < n; i++) {
                 l = &lv[i];
                 put(3+ i, 3, "%s%c %2d  %-22s %dx%d" OFF, i == sel ? BOLD YEL : "", i == sel ? '>' : ' ',
@@ -110,47 +111,54 @@ static void play(Level *l)
         ui_run(&m, &p, l->id);
 }
 
+static void select_level(Level *lv, int n)
+{
+	int sel = 0, k, i; 
+	for (i = n - 1; i >= 0; i--)
+		if (!lv[i].solved)
+			sel = i; 
+	for (;;) {
+		draw_menu(lv, n, sel);
+		k = term_key_wait(-1); 
+		if (k <= 0)
+			continue; 
+		if (k == 'q' || k == 3 || k == 27)
+			return;
+		switch (k) {
+		case KEY_UP:
+		case 'k':
+			if (sel > 0)
+				sel--;
+			break; 
+		case KEY_DOWN:
+		case 'j':
+			if (sel < n - 1)
+				sel++;
+			break; 
+		case 13: 
+			play(&lv[sel]);
+			load_bests(lv, n);
+			break; 
+		}
+	}
+}
+
 int menu_run(void)
 {
         Level lv[MAX_LEVELS];
-        int n, sel = 0, k, i; 
+        int n; 
         n = scan(lv, MAX_LEVELS); 
         if (n == 0) {
                 printf("no puzzles found, start game from proj folder\n");
                 return 1;
         }
-        load_bests(lv, n);
-        for (i = n - 1; i >= 0; i--)
-                if (!lv[i].solved)
-                        sel = i; 
-        if (ui_start() < 0)
-                return 1; 
-        for (;;) {
-                draw_menu(lv, n, sel);
-                k = term_key_wait(-1);
-                if (k <= 0)
-                        continue; 
-                if (k == 'q' || k == 3)
-                        break;
-                
-                switch (k)
-                {
-                case KEY_UP:
-                case 'k':
-                        if (sel > 0)
-                                sel--;
-                        break;
-                case KEY_DOWN:
-                case 'j':
-                        if (sel < n - 1)
-                                sel++;
-                        break;
-                case 13: 
-                        play(&lv[sel]);
-                        load_bests(lv, n);
-                        break;
-                }
-        }
+	if (ui_start() < 0)
+		return 1; 
+	boot_run(n);
+	while (title_run() == TITLE_PLAY) {
+		load_bests(lv, n); 
+		select_level(lv, n); 
+	}
         ui_stop();
         return 0;
 }

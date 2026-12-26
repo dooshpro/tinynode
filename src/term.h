@@ -7,6 +7,7 @@
 #define RED "\x1b[31m"
 #define GRN "\x1b[32m"
 #define YEL "\x1b[33m"
+#define REV "\x1b[7m"
 
 enum { KEY_UP = 1000, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_HOME, KEY_END, KEY_DEL };
 

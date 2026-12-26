@@ -1,3 +1,12 @@
+**26/12/2026 - (T_T)**
+
+I HEAVILY USED GITHUB COPILOT IN THIS COMMIT!!
+- added boot sequence and title screen
+- also made a manual pdf (idea shamelessly copied from TIS-100. again.)
+- im thinking about making a product website too. with a physical chip image. it will be funny.
+- tbh there isnt much stuff to explain in this commit.
+
+---
 **24/12/2026 - (⁄ ⁄ᵒ̶̶̷́⁄⚰⁄ᵒ̶̶̷̀⁄ ⁄)**
 
 - added few ez puzzles, then a menu with sorted file name and grid size and best score. 

@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include "save.h"
+#include <dirent.h>
 
 static void dirpath(char *out, size_t n)
 {
@@ -94,4 +95,26 @@ void save_apply(Save *sv, Machine *m)
         for (i = 0; i < m->n; i++)
                 if (sv->text[i][0])
                         mach_load(m, i, sv->text[i], &err);
+}
+
+int save_wipe(void)
+{
+        char dir[200], path[300]; 
+        DIR *d;
+        struct dirent *e; 
+        int len, n = 0; 
+        dirpath(dir, sizeof(dir));
+        d = opendir(dir);
+        if(!d)
+                return 0; 
+        while ((e = readdir(d))) {
+                len = (int)strlen(e->d_name); 
+                if (len < 5 || strcmp(e->d_name + len - 4, ".sav"))
+                        continue; 
+                snprintf(path, sizeof(path), "%s/%s", dir, e->d_name);
+                if (remove(path) == 0)
+                        n++;
+        }
+        closedir(d);
+        return n;
 }

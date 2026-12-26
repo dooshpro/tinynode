@@ -10,6 +10,7 @@ typedef struct{
 
 int save_load(const char *id, Save *sv);
 int save_store(const char *id, Save *sv);
+int save_wipe(void);
 void save_snapshot(Save *sv, Machine *m);
 void save_apply(Save *sv, Machine *m);
 
