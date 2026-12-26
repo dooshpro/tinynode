@@ -241,6 +241,7 @@ static void edit_key(Ui *u, Machine *m, int k)
 	ed_text(&u->ed, text);
 	if (mach_load(m, idx, text, &err) == 0) {
 		u->editing = 0;
+		autosave(u, m);
 		return;
 	}
 	u->errline = err.line;
@@ -257,8 +258,14 @@ static void step(Ui *u, Machine *m)
 	if (mach_status(m) != ST_RUN)
 		return;
 	mach_tick(m);
-	if (mach_status(m) != ST_RUN)
-		u->running = 0;
+	if (mach_status(m) == ST_RUN)
+		return;
+
+	u->running = 0;
+	if (mach_status(m) == ST_SOLVED) {
+		record_best(u, m);
+		autosave(u, m);
+	}
 }
 
 int ui_start(void)
@@ -312,9 +319,10 @@ int ui_run(Machine *m, Puzzle *p, const char *id)
 			edit_key(&u, m, k);
 			continue;
 		}
-		if (k == 'q' || k == 3)
+		if (k == 'q' || k == 3) {
+			autosave(&u, m);
 			break;
-
+		}
 		switch (k) {
 		case KEY_LEFT:
 		case 'h':
@@ -372,9 +380,3 @@ int ui_run(Machine *m, Puzzle *p, const char *id)
 	}
 	return 0;
 }
-
-
-
-
-//index of neighbor in nodes[] 
-//mod width is its column
